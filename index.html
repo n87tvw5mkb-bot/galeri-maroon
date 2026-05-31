@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeri Cloud Maroon</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background-color: #2b000a; color: #fff; min-height: 100vh; display: flex; flex-direction: column; }
+        
+        /* Desain Header Mewah Maroon */
+        header { background: linear-gradient(135deg, #4a0011, #1a0005); padding: 25px 40px; display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #d4af37; box-shadow: 0 4px 15px rgba(0,0,0,0.5); }
+        header h1 { font-size: 26px; color: #fff; font-weight: 700; letter-spacing: 1px; }
+        header h1 span { color: #d4af37; }
+        
+        .user-section { display: flex; align-items: center; gap: 15px; }
+        .user-badge { background: rgba(212, 175, 55, 0.15); border: 1px solid #d4af37; padding: 6px 16px; border-radius: 20px; color: #d4af37; font-size: 14px; font-weight: 600; }
+        .logout-btn { background: #800020; color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 8px 18px; border-radius: 5px; text-decoration: none; font-size: 14px; font-weight: 600; transition: all 0.3s ease; }
+        .logout-btn:hover { background: #fff; color: #800020; border-color: #fff; transform: translateY(-2px); }
+
+        /* Area Konten */
+        .main-content { padding: 40px; flex: 1; max-width: 1300px; width: 100%; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+        
+        /* Panel Upload */
+        .upload-card { background: linear-gradient(145deg, #3a000d, #220006); border: 1px solid rgba(212,175,55,0.3); padding: 30px; border-radius: 15px; box-shadow: 0 8px 25px rgba(0,0,0,0.3); display: flex; flex-direction: column; gap: 20px; align-self: flex-end; width: 100%; max-width: 500px; }
+        .upload-card h3 { color: #d4af37; font-size: 18px; font-weight: 600; border-bottom: 1px solid rgba(212,175,55,0.2); padding-bottom: 10px; }
+        
+        .form-group-row { display: flex; align-items: center; gap: 15px; justify-content: space-between; }
+        
+        /* Custom Input File */
+        .custom-file-input { display: inline-block; position: relative; }
+        .file-trigger-btn { background: transparent; border: 1px solid #d4af37; color: #d4af37; padding: 10px 20px; border-radius: 6px; font-weight: 600; font-size: 14px; cursor: pointer; transition: all 0.3s; display: inline-block; }
+        .file-trigger-btn:hover { background: #d4af37; color: #2b000a; }
+        .custom-file-input input[type="file"] { position: absolute; left: 0; top: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
+        
+        .file-status-text { color: #aaa; font-size: 13px; max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        
+        .submit-upload-btn { background: #d4af37; color: #2b000a; border: none; padding: 10px 24px; font-weight: 700; font-size: 14px; border-radius: 6px; cursor: pointer; transition: all 0.3s; }
+        .submit-upload-btn:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 4px 10px rgba(255,255,255,0.2); }
+
+        /* Grid Galeri */
+        .gallery-section { display: flex; flex-direction: column; gap: 20px; }
+        .gallery-section h2 { font-size: 22px; color: #fff; font-weight: 600; border-left: 4px solid #d4af37; padding-left: 12px; }
+        
+        .gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 25px; }
+        
+        .photo-card { background: #3a000d; border-radius: 10px; overflow: hidden; border: 1px solid rgba(255,255,255,0.05); box-shadow: 0 5px 15px rgba(0,0,0,0.2); position: relative; transition: all 0.3s ease; height: 260px; cursor: pointer; }
+        .photo-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(212,175,55,0.15); border-color: rgba(212,175,55,0.4); }
+        .photo-card img { width: 100%; height: 100%; object-fit: cover; }
+        
+        /* Tombol Aksi */
+        .delete-btn { position: absolute; top: 12px; right: 12px; background: rgba(128, 0, 32, 0.9); color: #fff; border: 1px solid rgba(255,255,255,0.2); padding: 6px 12px; font-size: 12px; font-weight: 600; border-radius: 4px; cursor: pointer; transition: all 0.2s; backdrop-filter: blur(5px); z-index: 5; }
+        .delete-btn:hover { background: #ff3333; border-color: #ff3333; transform: scale(1.05); }
+        
+        .empty-gallery { grid-column: 1 / -1; text-align: center; color: #888; padding: 60px 0; font-style: italic; font-size: 15px; }
+        
+        /* Modifikasi Dialog Modal Alert Kustom */
+        .custom-alert-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.75); backdrop-filter: blur(4px); display: flex; justify-content: center; align-items: center; z-index: 9999; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .custom-alert-overlay.active { opacity: 1; pointer-events: auto; }
+        .custom-alert-box { background: linear-gradient(135deg, #4a0011, #2b000a); border: 2px solid #d4af37; padding: 30px; border-radius: 12px; max-width: 400px; width: 90%; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.5); transform: scale(0.8); transition: transform 0.3s ease; }
+        .custom-alert-overlay.active .custom-alert-box { transform: scale(1); }
+        .custom-alert-box h4 { color: #d4af37; font-size: 20px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .custom-alert-box p { color: #eee; font-size: 14px; margin-bottom: 22px; line-height: 1.5; }
+        .custom-alert-close-btn { background: #d4af37; color: #2b000a; border: none; padding: 10px 28px; font-weight: 700; font-size: 14px; border-radius: 5px; cursor: pointer; transition: all 0.2s; }
+        .custom-alert-close-btn:hover { background: #fff; }
+
+        /* ====================================================================
+           KODE CSS BARU: FITUR PERBESAR GAMBAR (LIGHTBOX) ELEGAN MAROON
+           ==================================================================== */
+        .lightbox-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(26, 0, 5, 0.92); backdrop-filter: blur(8px); display: flex; justify-content: center; align-items: center; z-index: 10000; opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
+        .lightbox-overlay.active { opacity: 1; pointer-events: auto; }
+        .lightbox-container { position: relative; max-width: 85%; max-height: 85%; display: flex; flex-direction: column; align-items: center; gap: 15px; }
+        .lightbox-container img { max-width: 100%; max-height: 75vh; object-fit: contain; border: 2px solid #d4af37; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+        
+        /* Tombol Navigasi Lightbox */
+        .lightbox-actions { display: flex; gap: 20px; }
+        .lightbox-btn-download { background: #d4af37; color: #2b000a; text-decoration: none; padding: 10px 24px; border-radius: 6px; font-weight: 700; font-size: 14px; display: flex; align-items: center; gap: 8px; transition: 0.2s; }
+        .lightbox-btn-download:hover { background: #fff; transform: translateY(-2px); }
+        .lightbox-btn-close { background: #800020; color: white; border: 1px solid rgba(255,255,255,0.2); padding: 10px 24px; border-radius: 6px; font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s; }
+        .lightbox-btn-close:hover { background: #ff3333; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>GALERI CLOUD <span>MAROON</span></h1>
+        <div class="user-section">
+            <span class="user-badge" id="accountName">Memuat...</span>
+            <a href="/auth/logout" class="logout-btn">Keluar</a>
+        </div>
+    </header>
+
+    <div class="main-content">
+        
+        <div class="upload-card">
+            <h3>Unggah Foto / Video Baru</h3>
+            <form id="galleryUploadForm">
+                <div class="form-group-row">
+                    <div class="custom-file-input">
+                        <button type="button" class="file-trigger-btn">Pilih File</button>
+                        <input type="file" id="galleryFile" name="galleryFile" accept="image/*" multiple required>
+                    </div>
+                    <span class="file-status-text" id="fileChosenLabel">Tidak ada file yang dipilih</span>
+                    <button type="submit" class="submit-upload-btn">Simpan</button>
+                </div>
+            </form>
+        </div>
+
+        <div class="gallery-section">
+            <h2>Koleksi Foto Anda</h2>
+            <div class="gallery-grid" id="photosWrapper">
+                </div>
+        </div>
+
+    </div>
+
+    <div class="custom-alert-overlay" id="customAlertOverlay">
+        <div class="custom-alert-box">
+            <h4 id="alertTitle">⚠️ Notifikasi</h4>
+            <p id="alertMessage">Pesan di sini.</p>
+            <button class="custom-alert-close-btn" onclick="closeCustomAlert()">Mengerti</button>
+        </div>
+    </div>
+
+    <div class="lightbox-overlay" id="lightboxOverlay" onclick="closeLightboxOutside(event)">
+        <div class="lightbox-container">
+            <img id="lightboxImage" src="" alt="Perbesar Gambar">
+            <div class="lightbox-actions">
+                <a id="lightboxDownloadBtn" href="" download class="lightbox-btn-download">📥 Unduh Foto</a>
+                <button class="lightbox-btn-close" onclick="closeLightbox()">✕ Tutup</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showCustomAlert(title, message, isSuccess = false) {
+            document.getElementById('alertTitle').innerHTML = isSuccess ? '✅ Berhasil' : '⚠️ Gagal Unggah';
+            document.getElementById('alertMessage').innerText = message;
+            document.getElementById('customAlertOverlay').classList.add('active');
+        }
+
+        function closeCustomAlert() {
+            document.getElementById('customAlertOverlay').classList.remove('active');
+        }
+
+        // ====================================================================
+        // FUNGSI JAVASCRIPT BARU: LOGIKA PERBESAR DAN UNDUH
+        // ====================================================================
+        function openLightbox(imageUrl) {
+            document.getElementById('lightboxImage').src = imageUrl;
+            document.getElementById('lightboxDownloadBtn').href = imageUrl;
+            document.getElementById('lightboxOverlay').classList.add('active');
+        }
+
+        function closeLightbox() {
+            document.getElementById('lightboxOverlay').classList.remove('active');
+        }
+
+        // Menutup otomatis jika bagian luar gambar diklik (bagus untuk HP)
+        function closeLightboxOutside(event) {
+            if (event.target.id === 'lightboxOverlay') {
+                closeLightbox();
+            }
+        }
+
+        // 1. Ambil Informasi Sesi Pengguna
+        async function fetchUserProfile() {
+            try {
+                const res = await fetch('/api/current-user');
+                const data = await res.json();
+                if (data.success) {
+                    document.getElementById('accountName').innerText = `👤 ${data.username}`;
+                } else {
+                    window.location.href = '/login';
+                }
+            } catch (e) {
+                console.error("Gagal sinkronisasi user.");
+            }
+        }
+
+        // 2. Ambil List Foto Pengguna dari Server
+        async function loadUserPhotos() {
+            const grid = document.getElementById('photosWrapper');
+            grid.innerHTML = '<div class="empty-gallery">Menyinkronkan galeri cloud...</div>';
+            
+            try {
+                const res = await fetch('/api/gallery');
+                const data = await res.json();
+                
+                if (data.success && data.files.length > 0) {
+                    grid.innerHTML = '';
+                    data.files.forEach(photo => {
+                        const card = document.createElement('div');
+                        card.className = 'photo-card';
+                        
+                        // Menambahkan event onclick="openLightbox('${photo.url}')" pada gambar
+                        card.innerHTML = `
+                            <img src="${photo.url}" alt="Koleksi Galeri" onclick="openLightbox('${photo.url}')">
+                            <button class="delete-btn" onclick="event.stopPropagation(); deletePhoto('${photo.name}')">Hapus</button>
+                        `;
+                        grid.appendChild(card);
+                    });
+                } else {
+                    grid.innerHTML = '<div class="empty-gallery">Belum ada file yang disimpan di akun Anda.</div>';
+                }
+            } catch (err) {
+                grid.innerHTML = '<div class="empty-gallery">Gagal memuat konten galeri!</div>';
+            }
+        }
+
+        // 3. Update Label teks saat memilih banyak file sekaligus
+        document.getElementById('galleryFile').addEventListener('change', function(e) {
+            const fileCount = e.target.files.length;
+            if (fileCount > 0) {
+                document.getElementById('fileChosenLabel').innerText = `${fileCount} file terpilih`;
+            } else {
+                document.getElementById('fileChosenLabel').innerText = 'Tidak ada file yang dipilih';
+            }
+        });
+
+        // 4. Submit Form untuk Unggah Banyak File Sekaligus
+        document.getElementById('galleryUploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const fileInput = document.getElementById('galleryFile');
+            const formData = new FormData();
+            
+            for (let i = 0; i < fileInput.files.length; i++) {
+                formData.append('galleryFile', fileInput.files[i]);
+            }
+            
+            try {
+                const res = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                const data = await res.json();
+                
+                if (data.success) {
+                    showCustomAlert('Berhasil', data.message, true);
+                    document.getElementById('galleryUploadForm').reset();
+                    document.getElementById('fileChosenLabel').innerText = 'Tidak ada file yang dipilih';
+                    loadUserPhotos();
+                } else {
+                    showCustomAlert('Gagal Unggah', data.message, false);
+                }
+            } catch (err) {
+                showCustomAlert('Gagal Unggah', 'Gagal mengunggah file!', false);
+            }
+        });
+
+        // 5. Fungsi Menghapus Foto
+        async function deletePhoto(filename) {
+            if (!confirm("Apakah Anda yakin ingin menghapus foto ini?")) return;
+            try {
+                const res = await fetch('/api/gallery/delete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ filename })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    loadUserPhotos();
+                } else {
+                    alert("Gagal menghapus gambar.");
+                }
+            } catch (e) {
+                alert("Koneksi bermasalah.");
+            }
+        }
+
+        // Jalankan saat pertama kali halaman terbuka
+        fetchUserProfile();
+        loadUserPhotos();
+    </script>
+</body>
+</html>

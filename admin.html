@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Kontrol Admin - Luxury Maroon</title>
+    <style>
+        :root {
+            --bg-dark: #1A0205; --bg-main: #3B0A12; --card: #2B050A;
+            --maroon-light: #6B1B2A; --accent-gold: #E5C158; --text-light: #F9F3F4;
+            --green-online: #2ecc71; --btn-delete: #b32d3c;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, var(--bg-dark), var(--bg-main));
+            color: var(--text-light); margin: 0; padding: 20px;
+            min-height: 100vh; position: relative;
+        }
+        .bubble-container { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .bubble {
+            position: absolute; bottom: -60px; background: linear-gradient(135deg, rgba(229, 193, 88, 0.1), rgba(255, 255, 255, 0.03));
+            border: 1px solid rgba(229, 193, 88, 0.15); border-radius: 50%;
+            animation: floatUp 10s infinite ease-in;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            10% { opacity: 0.6; }
+            100% { transform: translateY(-110vh) scale(1.2); opacity: 0; }
+        }
+        .admin-container { max-width: 1200px; margin: 30px auto; position: relative; z-index: 10; }
+        header {
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 2px solid rgba(229, 193, 88, 0.2); padding-bottom: 20px; margin-bottom: 30px;
+        }
+        header h1 { color: var(--accent-gold); margin: 0; font-size: 28px; font-weight: 700; letter-spacing: 1px; }
+        
+        /* Wadah Tombol di Header */
+        .header-actions { display: flex; gap: 12px; }
+        
+        .refresh-btn {
+            background: linear-gradient(135deg, var(--accent-gold), #bfa143); color: var(--bg-dark);
+            border: none; padding: 10px 22px; border-radius: 20px; font-weight: 700; cursor: pointer;
+            transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(229, 193, 88, 0.2);
+        }
+        .refresh-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(229, 193, 88, 0.4); }
+        
+        /* Style Tombol Logout Admin */
+        .logout-btn {
+            background: linear-gradient(135deg, #b32d3c, #7a1924); color: #fff;
+            border: 1px solid rgba(255,255,255,0.1); padding: 10px 22px; border-radius: 20px; font-weight: 700; cursor: pointer;
+            transition: all 0.3s ease; box-shadow: 0 4px 15px rgba(179, 45, 60, 0.2);
+        }
+        .logout-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(179, 45, 60, 0.4); background: linear-gradient(135deg, #cc3748, #91222f); }
+
+        .dashboard-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 30px; }
+        @media (max-width: 992px) { .dashboard-grid { grid-template-columns: 1fr; } }
+        
+        .panel-card {
+            background: var(--card); border: 1.5px solid rgba(229, 193, 88, 0.15);
+            border-radius: 20px; padding: 25px; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+            overflow-x: auto;
+        }
+        .panel-card h2 { color: var(--text-light); margin-top: 0; font-size: 18px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.08); padding-bottom: 12px; }
+        .badge { background: var(--maroon-light); color: var(--accent-gold); padding: 4px 12px; border-radius: 12px; font-size: 13px; border: 1px solid rgba(229, 193, 88, 0.2); }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; text-align: left; min-width: 500px; }
+        th { color: var(--accent-gold); font-size: 14px; padding: 12px 10px; border-bottom: 1px solid rgba(229, 193, 88, 0.2); font-weight: 600; }
+        td { padding: 12px 10px; font-size: 14.5px; border-bottom: 1px solid rgba(255,255,255,0.04); color: #E0D3D5; vertical-align: middle; }
+        tr:hover td { background: rgba(255, 255, 255, 0.02); }
+        
+        .status-online { display: inline-flex; align-items: center; gap: 6px; color: var(--green-online); font-weight: 600; font-size: 13px; }
+        .status-dot { width: 8px; height: 8px; background-color: var(--green-online); border-radius: 50%; display: inline-block; box-shadow: 0 0 8px var(--green-online); }
+        .empty-text { color: #8A7376; font-style: italic; text-align: center; padding: 20px 0; }
+
+        .action-actions { display: flex; gap: 8px; }
+        .btn-edit {
+            background: transparent; border: 1px solid var(--accent-gold); color: var(--accent-gold);
+            padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-edit:hover { background: var(--accent-gold); color: var(--bg-dark); }
+        .btn-action-del {
+            background: var(--btn-delete); border: none; color: #fff;
+            padding: 5px 12px; border-radius: 6px; font-size: 12.5px; font-weight: 600; cursor: pointer; transition: all 0.2s;
+        }
+        .btn-action-del:hover { background: #ff4d61; transform: translateY(-1px); }
+
+        /* STYLE POPUP MODAL ESTETIK */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 2, 4, 0.75); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center;
+            z-index: 9999; opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal-overlay.active { opacity: 1; }
+        .modal-box {
+            background: var(--card); border: 1.5px solid var(--accent-gold);
+            padding: 30px; border-radius: 20px; width: 90%; max-width: 420px;
+            box-shadow: 0 15px 45px rgba(0,0,0,0.7), 0 0 25px rgba(229, 193, 88, 0.15);
+            text-align: center; transform: scale(0.85); transition: transform 0.3s ease;
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        .modal-box h3 { color: var(--accent-gold); margin-top: 0; font-size: 20px; letter-spacing: 0.5px; font-weight: 700; }
+        .modal-box p { color: #D5C2C4; font-size: 14.5px; margin: 15px 0 20px 0; line-height: 1.5; white-space: pre-line; }
+        
+        .modal-input-wrapper { margin-bottom: 20px; }
+        .modal-input {
+            width: 100%; background: rgba(0,0,0,0.3); border: 1px solid rgba(229, 193, 88, 0.3);
+            padding: 12px 15px; border-radius: 12px; color: #fff; font-size: 15px; box-sizing: border-box;
+            text-align: center; transition: all 0.2s;
+        }
+        .modal-input:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 10px rgba(229, 193, 88, 0.2); }
+        
+        .modal-buttons { display: flex; justify-content: center; gap: 12px; }
+        .btn-modal-confirm {
+            background: linear-gradient(135deg, var(--accent-gold), #bfa143); color: var(--bg-dark);
+            border: none; padding: 10px 24px; border-radius: 20px; font-weight: 700; cursor: pointer; transition: all 0.2s; font-size: 14px;
+        }
+        .btn-modal-confirm:hover { transform: translateY(-2px); box-shadow: 0 5px 15px rgba(229, 193, 88, 0.3); }
+        .btn-modal-cancel {
+            background: rgba(255,255,255,0.05); color: #CBB4B7; border: 1px solid rgba(255,255,255,0.1);
+            padding: 10px 24px; border-radius: 20px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-size: 14px;
+        }
+        .btn-modal-cancel:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    </style>
+</head>
+<body>
+    <div class="bubble-container" id="bubbleContainer"></div>
+    
+    <div id="customModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 id="modalTitle">Judul Popup</h3>
+            <p id="modalMessage">Pesan teks di sini...</p>
+            <div id="modalInputContainer" class="modal-input-wrapper" style="display: none;">
+                <input type="text" id="modalInput" class="modal-input" autocomplete="off">
+            </div>
+            <div class="modal-buttons">
+                <button id="modalBtnCancel" class="btn-modal-cancel">Batal</button>
+                <button id="modalBtnConfirm" class="btn-modal-confirm">Oke</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-container">
+        <header>
+            <h1>👑 KONTROL ADMIN <span>GALERI</span></h1>
+            <div class="header-actions">
+                <button class="refresh-btn" onclick="loadAdminData()">🔄 Perbarui Data</button>
+                <button class="logout-btn" onclick="triggerLogout()">🚪 Keluar Sistem</button>
+            </div>
+        </header>
+        
+        <div class="dashboard-grid">
+            <div class="panel-card">
+                <h2>📋 Pengguna Terdaftar <span class="badge" id="countRegistered">0 Akun</span></h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Nomor HP</th>
+                            <th>Kata Sandi</th>
+                            <th>Tindakan Admin</th>
+                        </tr>
+                    </thead>
+                    <tbody id="registeredTableBody"></tbody>
+                </table>
+                <div id="registeredEmpty" class="empty-text" style="display:none;">Belum ada pengguna yang mendaftar.</div>
+            </div>
+            
+            <div class="panel-card">
+                <h2>🟢 Sedang Masuk / Aktif <span class="badge" id="countActive" style="background: #1e3f20; color: var(--green-online);">0 Online</span></h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Waktu Masuk</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activeTableBody"></tbody>
+                </table>
+                <div id="activeEmpty" class="empty-text" style="display:none;">Tidak ada pengguna yang sedang online.</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // MESIN UTAMA MODAL POPUP JAVASCRIPT
+        function callCustomModal({ title, message, isInput = false, placeholder = '', showCancel = true }) {
+            return new Promise((resolve) => {
+                const modal = document.getElementById('customModal');
+                const mTitle = document.getElementById('modalTitle');
+                const mMsg = document.getElementById('modalMessage');
+                const mInputContainer = document.getElementById('modalInputContainer');
+                const mInput = document.getElementById('modalInput');
+                const mBtnCancel = document.getElementById('modalBtnCancel');
+                const mBtnConfirm = document.getElementById('modalBtnConfirm');
+
+                mTitle.innerHTML = title;
+                mMsg.innerHTML = message || '';
+                
+                if (isInput) {
+                    mInputContainer.style.display = 'block';
+                    mInput.value = '';
+                    mInput.placeholder = placeholder;
+                    setTimeout(() => mInput.focus(), 50);
+                } else {
+                    mInputContainer.style.display = 'none';
+                }
+
+                mBtnCancel.style.display = showCancel ? 'block' : 'none';
+                modal.style.display = 'flex';
+                setTimeout(() => modal.classList.add('active'), 10);
+
+                function closeAndResolve(value) {
+                    modal.classList.remove('active');
+                    setTimeout(() => { modal.style.display = 'none'; }, 200);
+                    mBtnConfirm.onclick = null;
+                    mBtnCancel.onclick = null;
+                    resolve(value);
+                }
+
+                mBtnConfirm.onclick = () => {
+                    if (isInput) {
+                        closeAndResolve(mInput.value);
+                    } else {
+                        closeAndResolve(true);
+                    }
+                };
+
+                mBtnCancel.onclick = () => {
+                    closeAndResolve(null);
+                };
+            });
+        }
+
+        // FUNGSI LOAD DATA TABEL
+        function loadAdminData() {
+            fetch('/admin/api/data')
+                .then(res => res.json())
+                .then(data => {
+                    const regBody = document.getElementById('registeredTableBody');
+                    document.getElementById('countRegistered').innerText = `${data.registered.length} Akun`;
+                    regBody.innerHTML = '';
+                    if(data.registered.length === 0) {
+                        document.getElementById('registeredEmpty').style.display = 'block';
+                    } else {
+                        document.getElementById('registeredEmpty').style.display = 'none';
+                        data.registered.forEach(user => {
+                            const row = `<tr>
+                                <td style="font-weight: 600; color: #fff;">@${user.username}</td>
+                                <td>${user.phone}</td>
+                                <td style="font-family: monospace; color: var(--accent-gold); background: rgba(0,0,0,0.15); padding: 4px 8px; border-radius: 4px;">${user.password}</td>
+                                <td>
+                                    <div class="action-actions">
+                                        <button class="btn-edit" onclick="changePassword('${user.username}')">🔑 Ubah</button>
+                                        <button class="btn-action-del" onclick="deleteUser('${user.username}')">🗑️ Hapus</button>
+                                    </div>
+                                </td>
+                            </tr>`;
+                            regBody.innerHTML += row;
+                        });
+                    }
+
+                    const activeBody = document.getElementById('activeTableBody');
+                    document.getElementById('countActive').innerText = `${data.active.length} Online`;
+                    activeBody.innerHTML = '';
+                    if(data.active.length === 0) {
+                        document.getElementById('activeEmpty').style.display = 'block';
+                    } else {
+                        document.getElementById('activeEmpty').style.display = 'none';
+                        data.active.forEach(user => {
+                            const row = `<tr>
+                                <td style="font-weight: 600; color: #fff;">@${user.username}</td>
+                                <td style="color: #cbb4b7;">${user.loginTime} WIB</td>
+                                <td class="status-online"><span class="status-dot"></span>Aktif</td>
+                            </tr>`;
+                            activeBody.innerHTML += row;
+                        });
+                    }
+                })
+                .catch(err => console.error("Gagal memuat data admin:", err));
+        }
+
+        // AKSI: MENGUBAH KATA SANDI
+        async function changePassword(username) {
+            const newSandi = await callCustomModal({
+                title: '🔑 Ubah Kata Sandi',
+                message: `Masukkan kata sandi baru untuk akun <b style="color:var(--accent-gold)">@${username}</b>:`,
+                isInput: true,
+                placeholder: 'Ketik sandi baru di sini...'
+            });
+
+            if (newSandi === null) return;
+            if (newSandi.trim() === "") {
+                await callCustomModal({ title: '⚠️ Peringatan', message: 'Kata sandi baru tidak boleh kosong!', showCancel: false });
+                return;
+            }
+
+            fetch('/admin/change-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username: username, newPassword: newSandi })
+            })
+            .then(res => res.json())
+            .then(async data => {
+                await callCustomModal({ title: '✨ Berhasil', message: `Kata sandi <b style="color:var(--accent-gold)">@${username}</b> sukses diperbarui!`, showCancel: false });
+                loadAdminData();
+            })
+            .catch(async err => {
+                await callCustomModal({ title: '❌ Gagal', message: 'Sistem gagal memperbarui sandi.', showCancel: false });
+            });
+        }
+
+        // AKSI: MENGHAPUS USER
+        async function deleteUser(username) {
+            const konfirmasi = await callCustomModal({
+                title: '🗑️ Hapus Akun Permanen',
+                message: `Apakah Anda yakin ingin menghapus akun <b style="color:#ff4d61;">@${username}</b> secara permanen?\n\nSemua berkas foto dan video di dalam galerinya akan ikut terhapus bersih.`
+            });
+
+            if (konfirmasi) {
+                fetch('/admin/delete-user', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: username })
+                })
+                .then(res => res.json())
+                .then(async data => {
+                    await callCustomModal({ title: '✨ Sukses Terhapus', message: `Akun @${username} dan seluruh berkasnya telah dimusnahkan.`, showCancel: false });
+                    loadAdminData();
+                })
+                .catch(async err => {
+                    await callCustomModal({ title: '❌ Gagal', message: 'Sistem gagal menghapus akun.', showCancel: false });
+                });
+            }
+        }
+
+        // AKSI: LOGOUT DENGAN KONFIRMASI ESTETIK
+        async function triggerLogout() {
+            const konfirmasi = await callCustomModal({
+                title: '🚪 Keluar Sistem Admin',
+                message: 'Apakah Anda yakin ingin keluar dari Panel Kontrol Admin dan menutup sesi keamanan ini?'
+            });
+            
+            if (konfirmasi) {
+                // Diarahkan langsung ke rute logout bawaan server.js
+                window.location.href = '/auth/logout';
+            }
+        }
+
+        loadAdminData();
+        setInterval(loadAdminData, 10000);
+
+        function createBubbles() {
+            const container = document.getElementById('bubbleContainer');
+            for(let i = 0; i < 20; i++) {
+                let b = document.createElement('div'); b.classList.add('bubble');
+                let s = Math.random() * 35 + 15; b.style.width = b.style.height = `${s}px`;
+                b.style.left = `${Math.random() * 100}%`; b.style.animationDelay = `${Math.random() * 8}s`;
+                b.style.animationDuration = `${Math.random() * 7 + 6}s`; container.appendChild(b);
+            }
+        }
+        createBubbles();
+    </script>
+</body>
+</html>

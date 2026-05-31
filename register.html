@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daftar Akun Baru - Luxury Maroon</title>
+    <style>
+        :root {
+            --bg-dark: #1F0307; --bg-main: #420C14; --card: #31060B;
+            --accent-gold: #E5C158; --text-light: #F9F3F4;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, var(--bg-dark), var(--bg-main));
+            color: var(--text-light); margin: 0; padding: 0;
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            overflow: hidden; position: relative;
+        }
+        .bubble-container { position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+        .bubble {
+            position: absolute; bottom: -60px; background: linear-gradient(135deg, rgba(229, 193, 88, 0.08), rgba(255, 255, 255, 0.02));
+            border: 1px solid rgba(229, 193, 88, 0.1); border-radius: 50%; animation: floatUp 12s infinite ease-in;
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.8); opacity: 0; }
+            10% { opacity: 0.6; }
+            100% { transform: translateY(-120vh) scale(1.2); opacity: 0; }
+        }
+        .register-card {
+            background: var(--card); border: 1.5px solid rgba(229, 193, 88, 0.25);
+            padding: 35px 35px; border-radius: 24px; text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 35px rgba(229, 193, 88, 0.1);
+            max-width: 380px; width: 85%; position: relative; z-index: 10;
+        }
+        .logo-icon { font-size: 40px; margin-bottom: 5px; display: inline-block; filter: drop-shadow(0 0 10px var(--accent-gold)); }
+        h2 { color: var(--accent-gold); margin: 0 0 5px 0; font-size: 23px; font-weight: 700; letter-spacing: 1px; }
+        p { color: #C5A3A8; font-size: 13.5px; margin: 0 0 25px 0; }
+        
+        .input-group { margin-bottom: 18px; text-align: left; }
+        label { display: block; font-size: 12.5px; color: var(--accent-gold); margin-bottom: 6px; font-weight: 600; }
+        input {
+            width: 100%; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255,255,255,0.12);
+            padding: 11px 15px; border-radius: 12px; color: #fff; font-size: 14px; box-sizing: border-box;
+        }
+        input:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 10px rgba(229, 193, 88, 0.2); }
+        
+        .reg-btn {
+            width: 100%; background: linear-gradient(135deg, var(--accent-gold), #bfa143);
+            color: var(--bg-dark); border: none; padding: 13px; border-radius: 25px;
+            font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 5px;
+            box-shadow: 0 5px 20px rgba(229, 193, 88, 0.25); transition: all 0.3s;
+        }
+        .reg-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(229, 193, 88, 0.45); }
+        .links { margin-top: 20px; font-size: 13px; color: #C5A3A8; }
+        .links a { color: var(--accent-gold); text-decoration: none; font-weight: 600; }
+
+        /* MODAL OVERLAY STYLE */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(15, 2, 4, 0.8); backdrop-filter: blur(8px);
+            display: none; justify-content: center; align-items: center; z-index: 9999;
+            opacity: 0; transition: opacity 0.2s ease;
+        }
+        .modal-overlay.active { opacity: 1; }
+        .modal-box {
+            background: var(--card); border: 1.5px solid var(--accent-gold);
+            padding: 25px; border-radius: 20px; width: 85%; max-width: 380px;
+            text-align: center; box-shadow: 0 15px 45px rgba(0,0,0,0.7);
+            transform: scale(0.9); transition: transform 0.2s ease;
+        }
+        .modal-overlay.active .modal-box { transform: scale(1); }
+        .modal-box h3 { color: var(--accent-gold); margin: 0 0 10px 0; font-size: 19px; }
+        .modal-box p { color: #D5C2C4; font-size: 14px; margin: 0 0 20px 0; line-height: 1.4; }
+        .btn-modal-ok {
+            background: linear-gradient(135deg, var(--accent-gold), #bfa143); color: var(--bg-dark);
+            border: none; padding: 9px 25px; border-radius: 20px; font-weight: 700; cursor: pointer; font-size: 13.5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bubble-container" id="bubbleContainer"></div>
+
+    <!-- CUSTOM POPUP MODAL -->
+    <div id="regModal" class="modal-overlay">
+        <div class="modal-box">
+            <h3 id="modalTitle">Status</h3>
+            <p id="modalMessage">Pesan informasi...</p>
+            <button id="modalBtn" class="btn-modal-ok">Mengerti</button>
+        </div>
+    </div>
+
+    <div class="register-card">
+        <div class="logo-icon">👑</div>
+        <h2>DAFTAR AKUN</h2>
+        <p>Bergabunglah dengan galeri eksklusif</p>
+        
+        <form id="registerForm">
+            <div class="input-group">
+                <label>USERNAME</label>
+                <input type="text" id="username" required placeholder="Buat nama pengguna..." autocomplete="off">
+            </div>
+            <div class="input-group">
+                <label>NOMOR HANDPHONE (WA)</label>
+                <input type="tel" id="phone" required placeholder="Contoh: 081234567xx">
+            </div>
+            <div class="input-group">
+                <label>KATA SANDI</label>
+                <input type="password" id="password" required placeholder="Buat sandi rumit...">
+            </div>
+            <button type="submit" class="reg-btn">Daftarkan Akun</button>
+        </form>
+
+        <div class="links">
+            Sudah punya akun? <a href="/login">Masuk Sini</a>
+        </div>
+    </div>
+
+    <script>
+        function showModal(title, msg, isSuccess = false) {
+            const modal = document.getElementById('regModal');
+            document.getElementById('modalTitle').innerText = title;
+            document.getElementById('modalMessage').innerText = msg;
+            modal.style.display = 'flex';
+            setTimeout(() => modal.classList.add('active'), 10);
+
+            document.getElementById('modalBtn').onclick = () => {
+                modal.classList.remove('active');
+                setTimeout(() => {
+                    modal.style.display = 'none';
+                    if(isSuccess) window.location.href = '/login';
+                }, 200);
+            };
+        }
+
+        document.getElementById('registerForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const phone = document.getElementById('phone').value;
+            const password = document.getElementById('password').value;
+
+            fetch('/auth/register', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, phone, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    showModal('✨ Pendaftaran Berhasil', data.message, true);
+                } else {
+                    showModal('⚠️ Gagal Daftar', data.message, false);
+                }
+            })
+            .catch(err => showModal('❌ Gangguan', 'Terjadi masalah jaringan server.', false));
+        });
+
+        // Efek Gelembung Alus
+        function createBubbles() {
+            const container = document.getElementById('bubbleContainer');
+            for(let i = 0; i < 15; i++) {
+                let b = document.createElement('div'); b.classList.add('bubble');
+                let s = Math.random() * 30 + 15; b.style.width = b.style.height = `${s}px`;
+                b.style.left = `${Math.random() * 100}%`; b.style.animationDelay = `${Math.random() * 8}s`;
+                b.style.animationDuration = `${Math.random() * 6 + 6}s`; container.appendChild(b);
+            }
+        }
+        createBubbles();
+    </script>
+</body>
+</html>

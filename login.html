@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Masuk ke Akun - Luxury Maroon</title>
+    <style>
+        :root {
+            --bg-dark: #1F0307; --bg-main: #420C14; --card: #31060B;
+            --accent-gold: #E5C158; --text-light: #F9F3F4;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, var(--bg-dark), var(--bg-main));
+            color: var(--text-light); margin: 0; padding: 0;
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+        }
+        .login-card {
+            background: var(--card); border: 1.5px solid rgba(229, 193, 88, 0.25);
+            padding: 40px 35px; border-radius: 24px; text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 35px rgba(229, 193, 88, 0.1);
+            max-width: 380px; width: 85%;
+        }
+        .logo-icon { font-size: 45px; margin-bottom: 10px; display: inline-block; filter: drop-shadow(0 0 10px var(--accent-gold)); }
+        h2 { color: var(--accent-gold); margin: 0 0 5px 0; font-size: 24px; font-weight: 700; letter-spacing: 1px; }
+        p { color: #C5A3A8; font-size: 14px; margin: 0 0 30px 0; }
+        
+        .input-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; font-size: 13px; color: var(--accent-gold); margin-bottom: 8px; font-weight: 600; }
+        input {
+            width: 100%; background: rgba(0, 0, 0, 0.25); border: 1px solid rgba(255,255,255,0.12);
+            padding: 12px 15px; border-radius: 12px; color: #fff; font-size: 14.5px; box-sizing: border-box;
+        }
+        input:focus { outline: none; border-color: var(--accent-gold); box-shadow: 0 0 10px rgba(229, 193, 88, 0.2); }
+        
+        .login-btn {
+            width: 100%; background: linear-gradient(135deg, var(--accent-gold), #bfa143);
+            color: var(--bg-dark); border: none; padding: 13px; border-radius: 25px;
+            font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 10px;
+            box-shadow: 0 5px 20px rgba(229, 193, 88, 0.25); transition: all 0.3s;
+        }
+        .login-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(229, 193, 88, 0.45); }
+        .error-msg { color: #ff4d4d; font-size: 13.5px; margin-bottom: 15px; font-weight: 600; display: none; }
+        .links { margin-top: 20px; font-size: 13px; }
+        .links a { color: var(--accent-gold); text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="login-card">
+        <div class="logo-icon">✨</div>
+        <h2>MASUK GALERI</h2>
+        <p>Silakan masukkan akun Anda</p>
+        
+        <div id="errorBox" class="error-msg"></div>
+
+        <form id="loginForm">
+            <div class="input-group">
+                <label>USERNAME</label>
+                <input type="text" id="username" required autocomplete="off" placeholder="Username Anda...">
+            </div>
+            <div class="input-group">
+                <label>KATA SANDI</label>
+                <input type="password" id="password" required placeholder="••••••••">
+            </div>
+            <button type="submit" class="login-btn">Masuk Sistem</button>
+        </form>
+
+        <div class="links">
+            Belum punya akun? <a href="/register">Daftar Sini</a><br style="margin-bottom: 5px;">
+            Lupa sandi? <a href="/reset-password">Mereset Sandi</a>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const errorBox = document.getElementById('errorBox');
+
+            fetch('/auth/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    window.location.href = data.redirect; // Diarahkan otomatis oleh server berdasarkan role
+                } else {
+                    errorBox.innerText = data.message;
+                    errorBox.style.display = 'block';
+                }
+            })
+            .catch(err => {
+                errorBox.innerText = "Terjadi kesalahan koneksi.";
+                errorBox.style.display = 'block';
+            });
+        });
+    </script>
+</body>
+</html>

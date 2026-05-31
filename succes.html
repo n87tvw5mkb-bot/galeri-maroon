@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{TITLE}}</title>
+    <style>
+        :root {
+            --bg-dark: #210307; --bg-main: #4A0E17; --card: #36070D;
+            --maroon-light: #802334; --accent-gold: #E5C158; --text-light: #F9F3F4;
+        }
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: linear-gradient(180deg, var(--bg-dark), var(--bg-main));
+            color: var(--text-light); margin: 0; padding: 0;
+            height: 100vh; display: flex; justify-content: center; align-items: center;
+            overflow: hidden; position: relative;
+        }
+        /* Efek Gelembung Love Melayang Otentik */
+        .bubble-container { position: absolute; width: 100%; height: 100%; overflow: hidden; top: 0; left: 0; pointer-events: none; z-index: 1; }
+        .heart-bubble {
+            position: absolute; bottom: -60px; font-size: 28px; filter: drop-shadow(0 0 8px rgba(229, 193, 88, 0.4));
+            animation: floatUpAndSway 6s infinite linear; opacity: 0; user-select: none;
+        }
+        @keyframes floatUpAndSway {
+            0% { transform: translateY(0) translateX(0) scale(0.6) rotate(0deg); opacity: 0; }
+            15% { opacity: 0.8; }
+            50% { transform: translateY(-50vh) translateX(40px) scale(1) rotate(25deg); }
+            80% { opacity: 0.8; }
+            100% { transform: translateY(-110vh) translateX(-20px) scale(1.2) rotate(70deg); opacity: 0; }
+        }
+        /* Kartu Tampilan Utama Pop-In */
+        .success-card {
+            background: var(--card); border: 1.5px solid rgba(229, 193, 88, 0.3);
+            padding: 45px 35px; border-radius: 24px; text-align: center;
+            box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 30px rgba(229, 193, 88, 0.15);
+            max-width: 440px; width: 85%; z-index: 10;
+            transform: scale(0.85); opacity: 0; animation: popInCard 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+        @keyframes popInCard {
+            to { transform: scale(1); opacity: 1; }
+        }
+        .sparkle-icon { font-size: 60px; margin-bottom: 20px; display: inline-block; animation: heartPulse 2s infinite ease-in-out; }
+        @keyframes heartPulse {
+            0% { transform: scale(1); filter: drop-shadow(0 0 0px transparent); }
+            50% { transform: scale(1.15); filter: drop-shadow(0 0 15px var(--accent-gold)); }
+            100% { transform: scale(1); filter: drop-shadow(0 0 0px transparent); }
+        }
+        h2 { color: var(--accent-gold); margin: 0 0 15px 0; font-size: 26px; font-weight: 700; letter-spacing: 0.5px; }
+        p { color: #D6C2C5; font-size: 15.5px; line-height: 1.6; margin: 0 0 35px 0; }
+        .action-btn {
+            display: inline-block; background: linear-gradient(135deg, var(--accent-gold), #bfa143);
+            color: var(--bg-dark); padding: 14px 36px; border-radius: 25px;
+            text-decoration: none; font-weight: 700; font-size: 14.5px; transition: all 0.3s ease;
+            box-shadow: 0 5px 20px rgba(229, 193, 88, 0.3);
+        }
+        .action-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(229, 193, 88, 0.5); }
+    </style>
+</head>
+<body>
+    <div class="bubble-container" id="loveBubbles"></div>
+    <div class="success-card">
+        <div class="sparkle-icon">💝</div>
+        <h2>{{TITLE}}</h2>
+        <p>{{MESSAGE}}</p>
+        <a href="{{REDIRECT_URL}}" class="action-btn">{{BUTTON_TEXT}}</a>
+    </div>
+
+    <script>
+        function spawnLoveBubbles() {
+            const container = document.getElementById('loveBubbles');
+            const loveTypes = ['❤️', '💖', '💝', '💕', '✨'];
+            for(let i = 0; i < 30; i++) {
+                let bubble = document.createElement('div');
+                bubble.classList.add('heart-bubble');
+                bubble.innerText = loveTypes[Math.floor(Math.random() * loveTypes.length)];
+                bubble.style.left = Math.random() * 100 + '%';
+                bubble.style.animationDelay = Math.random() * 5 + 's';
+                bubble.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                
+                if (Math.random() > 0.5) {
+                    bubble.style.filter = 'drop-shadow(0 0 8px rgba(255, 105, 180, 0.6))';
+                }
+                container.appendChild(bubble);
+            }
+        }
+        spawnLoveBubbles();
+    </script>
+</body>
+</html>
